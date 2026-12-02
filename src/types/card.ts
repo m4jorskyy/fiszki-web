@@ -6,6 +6,7 @@ export interface Card {
   user_id: string;
   front: string;
   back: string;
+  prompt_side?: "front" | "back";
   tags: string[];
   state: CardState;
   step: number;

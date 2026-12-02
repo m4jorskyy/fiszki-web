@@ -7,6 +7,7 @@ export async function getDueCards(
   const params = new URLSearchParams();
   if (filter.deck_id) params.set("deck_id", filter.deck_id);
   if (filter.tag) params.set("tag", filter.tag);
+  if (filter.direction) params.set("direction", filter.direction);
   if (filter.limit) params.set("limit", String(filter.limit));
   const qs = params.toString() ? `?${params.toString()}` : "";
 

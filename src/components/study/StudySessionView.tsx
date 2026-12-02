@@ -28,6 +28,7 @@ export function StudySessionView({
   const {
     selectedDeckId,
     selectedTag,
+    directionOverride,
     limit,
     mode,
     showFilters,
@@ -50,6 +51,7 @@ export function StudySessionView({
     learningWaitingCount,
     setSelectedDeckId,
     setSelectedTag,
+    setDirectionOverride,
     setLimit,
     setMode,
     setShowFilters,
@@ -99,7 +101,7 @@ export function StudySessionView({
               type="button"
               onClick={() => setShowFilters((s) => !s)}
               className={`min-h-[38px] px-3 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
-                showFilters || selectedDeckId || selectedTag
+                showFilters || selectedDeckId || selectedTag || directionOverride
                   ? "border-[var(--accent-cobalt)] bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)]"
                   : "border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]"
               }`}
@@ -119,9 +121,11 @@ export function StudySessionView({
             decks={decks}
             selectedDeckId={selectedDeckId}
             selectedTag={selectedTag}
+            directionOverride={directionOverride}
             limit={limit}
             onDeckChange={setSelectedDeckId}
             onTagChange={setSelectedTag}
+            onDirectionChange={setDirectionOverride}
             onLimitChange={setLimit}
           />
         )}

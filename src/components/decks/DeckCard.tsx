@@ -82,6 +82,11 @@ export function DeckCard({
           <span className="px-2.5 py-0.5 rounded-full bg-[var(--amber-hard-soft)] text-[var(--amber-hard)]">
             {deck.counts.learning_cards} {t.decks.learningBadge}
           </span>
+          {deck.study_direction && deck.study_direction !== "front_to_back" && (
+            <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-recessed)] border border-[var(--border-paper)] text-[var(--ink-secondary)] font-sans font-medium">
+              {t.decks.directions[deck.study_direction]}
+            </span>
+          )}
         </div>
       </div>
 

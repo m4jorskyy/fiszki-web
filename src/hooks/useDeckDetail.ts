@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Card, CardState, Deck, DeckExportFormat } from "@/types";
+import type {
+  Card,
+  CardState,
+  Deck,
+  DeckExportFormat,
+  StudyDirection,
+} from "@/types";
 import {
   bulkCreateCards,
   createCard,
@@ -188,14 +194,19 @@ export function useDeckDetail({
   );
 
   const saveDeckEdit = useCallback(
-    async (name: string, description: string): Promise<boolean> => {
+    async (
+      name: string,
+      description: string,
+      studyDirection?: StudyDirection
+    ): Promise<boolean> => {
       if (!name.trim()) return false;
       setError(null);
       try {
         const updated = await updateDeck(
           currentDeck.id,
           name.trim(),
-          description.trim()
+          description.trim(),
+          studyDirection
         );
         setCurrentDeck(updated);
         onDeckUpdated(updated);

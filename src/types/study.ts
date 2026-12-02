@@ -1,4 +1,5 @@
 import type { Card, CardState } from "./card";
+import type { StudyDirection } from "./deck";
 
 export type Rating = 1 | 2 | 3 | 4;
 
@@ -36,6 +37,7 @@ export interface StudyStatsOverview {
 export interface DueCardsFilter {
   deck_id?: string;
   tag?: string;
+  direction?: StudyDirection;
   limit?: number;
 }
 

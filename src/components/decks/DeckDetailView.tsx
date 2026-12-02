@@ -10,7 +10,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import type { Deck } from "@/types";
+import type { Deck, StudyDirection } from "@/types";
 import { usePreferences } from "@/context/PreferencesContext";
 import { useDeckDetail } from "@/hooks/useDeckDetail";
 import { Alert } from "@/components/ui/Alert";
@@ -80,6 +80,9 @@ export function DeckDetailView({
   const [showDeckMenu, setShowDeckMenu] = useState(false);
   const [editDeckName, setEditDeckName] = useState(deck.name);
   const [editDeckDesc, setEditDeckDesc] = useState(deck.description);
+  const [editStudyDirection, setEditStudyDirection] = useState<StudyDirection>(
+    deck.study_direction || "front_to_back"
+  );
   const [savingDeck, setSavingDeck] = useState(false);
 
   async function handleInlineDeckEditSubmit(e: React.FormEvent) {
@@ -87,7 +90,7 @@ export function DeckDetailView({
     if (!editDeckName.trim() || savingDeck) return;
     setSavingDeck(true);
     try {
-      await saveDeckEdit(editDeckName, editDeckDesc);
+      await saveDeckEdit(editDeckName, editDeckDesc, editStudyDirection);
     } finally {
       setSavingDeck(false);
     }
@@ -113,6 +116,9 @@ export function DeckDetailView({
             onEdit={() => {
               setEditDeckName(currentDeck.name);
               setEditDeckDesc(currentDeck.description);
+              setEditStudyDirection(
+                currentDeck.study_direction || "front_to_back"
+              );
               toggleTool("editDeck");
             }}
             onDelete={() => void removeDeck()}
@@ -145,6 +151,12 @@ export function DeckDetailView({
               <span className="px-2.5 py-1 rounded bg-[var(--amber-hard-soft)] text-[var(--amber-hard)]">
                 {currentDeck.counts.learning_cards} {t.decks.learningBadge}
               </span>
+              {currentDeck.study_direction &&
+                currentDeck.study_direction !== "front_to_back" && (
+                  <span className="px-2.5 py-1 rounded bg-[var(--accent-purple-soft)] text-[var(--accent-purple)] font-sans font-semibold">
+                    {t.decks.directions[currentDeck.study_direction]}
+                  </span>
+                )}
             </div>
           </div>
 
@@ -258,6 +270,26 @@ export function DeckDetailView({
                 className="w-full min-h-[42px] px-3 py-1.5 rounded border border-[var(--border-paper)] bg-[var(--bg-elevated)] text-sm"
               />
             </div>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+              {t.decks.studyDirectionLabel}
+            </label>
+            <select
+              value={editStudyDirection}
+              onChange={(e) =>
+                setEditStudyDirection(e.target.value as StudyDirection)
+              }
+              className="w-full sm:w-auto min-w-[240px] min-h-[42px] px-3 py-1.5 rounded border border-[var(--border-paper)] bg-[var(--bg-elevated)] text-sm"
+            >
+              <option value="front_to_back">
+                {t.decks.directions.front_to_back}
+              </option>
+              <option value="back_to_front">
+                {t.decks.directions.back_to_front}
+              </option>
+              <option value="mixed">{t.decks.directions.mixed}</option>
+            </select>
           </div>
           <div className="flex justify-end gap-2">
             <button
