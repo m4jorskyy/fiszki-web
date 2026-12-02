@@ -9,9 +9,17 @@ param(
 $ErrorActionPreference = "Stop"
 
 Write-Host "Stopping service $ServiceName if running..."
-if (Get-Service -Name $ServiceName -ErrorAction SilentlyContinue) {
-    Stop-Service -Name $ServiceName -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Seconds 3
+$svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
+if ($svc) {
+    if ($svc.Status -ne "Stopped") {
+        Stop-Service -Name $ServiceName -Force -ErrorAction SilentlyContinue
+        try {
+            $svc.WaitForStatus("Stopped", [TimeSpan]::FromSeconds(15))
+        } catch {
+            Write-Warning "Service $ServiceName did not report Stopped within 15s; continuing..."
+        }
+    }
+    Start-Sleep -Seconds 2
 }
 
 $logDir   = Join-Path $DeployDir "logs"
@@ -19,6 +27,15 @@ $serverJs = Join-Path $DeployDir "server.js"
 
 New-Item -ItemType Directory -Force -Path $DeployDir | Out-Null
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+
+# Remove previous Next.js build artifacts so PowerShell Copy-Item does not nest .next\.next
+Write-Host "Cleaning previous build artifacts in $DeployDir ..."
+foreach ($oldItem in @(".next", "public", "node_modules", "server.js", "package.json")) {
+    $oldPath = Join-Path $DeployDir $oldItem
+    if (Test-Path $oldPath) {
+        Remove-Item -Path $oldPath -Recurse -Force
+    }
+}
 
 Write-Host "Copying Next.js standalone build to $DeployDir ..."
 Copy-Item -Path ".\.next\standalone\*" -Destination $DeployDir -Recurse -Force
@@ -32,6 +49,14 @@ if (Test-Path ".\public") {
     New-Item -ItemType Directory -Force -Path $publicDest | Out-Null
     Copy-Item -Path ".\public\*" -Destination $publicDest -Recurse -Force
 }
+
+$expectedBuildId = (Get-Content ".\.next\BUILD_ID" -Raw).Trim()
+$deployedBuildId = (Get-Content (Join-Path $DeployDir ".next\BUILD_ID") -Raw).Trim()
+if ($expectedBuildId -ne $deployedBuildId) {
+    Write-Error "Deployed BUILD_ID ($deployedBuildId) does not match built BUILD_ID ($expectedBuildId)!"
+    exit 1
+}
+Write-Host "Verified deployed Next.js BUILD_ID: $deployedBuildId"
 
 $normalizedApiUrl = $ApiUrl.Replace("://localhost:", "://127.0.0.1:")
 
