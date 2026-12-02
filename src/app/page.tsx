@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import type { Deck, WorkspaceTab } from "@/types";
+import type { Deck, StudyDirection, WorkspaceTab } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { usePreferences } from "@/context/PreferencesContext";
 import { useWorkspace } from "@/hooks/useWorkspace";
@@ -74,8 +74,12 @@ export default function FiszkiWorkspacePage() {
     setOpenedDeckId(null);
   }
 
-  async function handleCreateDeck(name: string, description: string) {
-    const created = await createDeck(name, description);
+  async function handleCreateDeck(
+    name: string,
+    description: string,
+    studyDirection: StudyDirection
+  ) {
+    const created = await createDeck(name, description, studyDirection);
     setOpenedDeckId(created.id);
     setActiveTab("decks");
   }
@@ -171,8 +175,8 @@ export default function FiszkiWorkspacePage() {
       {editingDeck && (
         <EditDeckModal
           deck={editingDeck}
-          onSave={async (id, name, desc) => {
-            await updateDeck(id, name, desc);
+          onSave={async (id, name, desc, studyDirection) => {
+            await updateDeck(id, name, desc, studyDirection);
           }}
           onClose={() => setEditingDeck(null)}
         />

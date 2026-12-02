@@ -10,11 +10,20 @@ import {
   RATING_GOOD,
   RATING_HARD,
   ReviewLog,
+  StudyDirection,
   StudyMode,
 } from "@/types";
 import { getDueCards, listCards, submitReview } from "@/api";
 import { usePreferences } from "@/context/PreferencesContext";
 import { previewSchedule } from "@/utils/sm2";
+
+function resolvePromptSide(
+  direction: StudyDirection | undefined
+): "front" | "back" {
+  if (direction === "back_to_front") return "back";
+  if (direction === "mixed") return Math.random() < 0.5 ? "back" : "front";
+  return "front";
+}
 
 interface UseStudySessionOptions {
   decks: Deck[];
@@ -33,6 +42,9 @@ export function useStudySession({
 
   const [selectedDeckId, setSelectedDeckId] = useState<string>(initialDeckId);
   const [selectedTag, setSelectedTag] = useState<string>("");
+  const [directionOverride, setDirectionOverride] = useState<
+    StudyDirection | ""
+  >("");
   const [limit, setLimit] = useState<number>(50);
   const [mode, setMode] = useState<StudyMode>(initialMode);
   const [showFilters, setShowFilters] = useState<boolean>(false);
@@ -89,14 +101,27 @@ export function useStudySession({
       setFlipped(false);
       setCurrentIndex(0);
 
+      const getDeckDirection = (deckId: string): StudyDirection | undefined => {
+        if (directionOverride) return directionOverride;
+        return decksRef.current.find((d) => d.id === deckId)?.study_direction;
+      };
+
+      const applyPromptSides = (list: Card[]): Card[] =>
+        list.map((c) => ({
+          ...c,
+          prompt_side:
+            c.prompt_side || resolvePromptSide(getDeckDirection(c.deck_id)),
+        }));
+
       try {
         if (mode === "due") {
           const res = await getDueCards({
             deck_id: selectedDeckId || undefined,
             tag: selectedTag.trim() || undefined,
+            direction: directionOverride || undefined,
             limit,
           });
-          setCards(res.cards);
+          setCards(applyPromptSides(res.cards));
 
           if (res.cards.length === 0) {
             const allCards = await fetchAllFilteredCards();
@@ -130,11 +155,11 @@ export function useStudySession({
             }
             return new Date(a.due_at).getTime() - new Date(b.due_at).getTime();
           });
-          setCards(sorted.slice(0, limit));
+          setCards(applyPromptSides(sorted.slice(0, limit)));
           setManualCheckNotice(null);
         } else {
           const allCards = await fetchAllFilteredCards();
-          setCards(allCards.slice(0, limit));
+          setCards(applyPromptSides(allCards.slice(0, limit)));
           setManualCheckNotice(null);
         }
       } catch (err) {
@@ -149,6 +174,7 @@ export function useStudySession({
       mode,
       selectedDeckId,
       selectedTag,
+      directionOverride,
       limit,
       fetchAllFilteredCards,
       locale,
@@ -294,6 +320,7 @@ export function useStudySession({
   return {
     selectedDeckId,
     selectedTag,
+    directionOverride,
     limit,
     mode,
     showFilters,
@@ -316,6 +343,7 @@ export function useStudySession({
     learningWaitingCount,
     setSelectedDeckId,
     setSelectedTag,
+    setDirectionOverride,
     setLimit,
     setMode,
     setShowFilters,

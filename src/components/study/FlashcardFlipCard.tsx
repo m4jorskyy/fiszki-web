@@ -19,6 +19,15 @@ export function FlashcardFlipCard({
   onToggleFlip,
 }: FlashcardFlipCardProps) {
   const { t } = usePreferences();
+  const isReversed = card.prompt_side === "back";
+  const promptText = isReversed ? card.back : card.front;
+  const answerText = isReversed ? card.front : card.back;
+  const promptBadge = isReversed
+    ? `${t.study.frontSide} · ${t.study.definitionSide}`
+    : `${t.study.frontSide} · ${t.study.termSide}`;
+  const answerBadge = isReversed
+    ? `${t.study.backSide} · ${t.study.termSide}`
+    : `${t.study.backSide} · ${t.study.definitionSide}`;
 
   return (
     <div
@@ -35,7 +44,7 @@ export function FlashcardFlipCard({
       className="card-flip-scene cursor-pointer select-none"
     >
       <div
-        key={card.id}
+        key={`${card.id}-${card.prompt_side || "front"}`}
         className={`card-flip-inner ${flipped ? "is-flipped" : ""}`}
       >
         {/* FRONT FACE (0deg) — Peony Pink Top Rule */}
@@ -57,10 +66,10 @@ export function FlashcardFlipCard({
 
           <div className="py-6 my-auto text-left overflow-y-auto">
             <span className="inline-block px-2.5 py-0.5 rounded-full bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)] text-xs font-semibold mb-3">
-              {t.study.frontSide}
+              {promptBadge}
             </span>
             <p className="font-serif-card text-2xl sm:text-3xl md:text-4xl leading-snug text-[var(--ink-primary)] whitespace-pre-wrap max-w-[65ch]">
-              {card.front}
+              {promptText}
             </p>
           </div>
 
@@ -86,19 +95,19 @@ export function FlashcardFlipCard({
         <div className="card-face card-face-back index-stack bristol-ruled purple-top-rule p-5 sm:p-8">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-paper)] text-xs">
             <span className="font-serif-card italic text-[var(--ink-secondary)] truncate max-w-[70%]">
-              {card.front}
+              {promptText}
             </span>
             <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-purple-soft)] text-[var(--accent-purple)] font-semibold shrink-0">
-              {t.study.backSide}
+              {answerBadge}
             </span>
           </div>
 
           <div className="py-6 my-auto text-left overflow-y-auto">
             <span className="inline-block px-2.5 py-0.5 rounded-full bg-[var(--accent-purple-soft)] text-[var(--accent-purple)] text-xs font-semibold mb-3">
-              {t.study.backSide}
+              {answerBadge}
             </span>
             <p className="font-serif-card text-xl sm:text-2xl md:text-3xl leading-relaxed text-[var(--ink-primary)] whitespace-pre-wrap max-w-[65ch]">
-              {card.back}
+              {answerText}
             </p>
           </div>
 

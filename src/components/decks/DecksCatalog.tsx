@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Camera, Plus } from "lucide-react";
-import type { Deck } from "@/types";
+import type { Deck, StudyDirection } from "@/types";
 import { usePreferences } from "@/context/PreferencesContext";
 import { CreateDeckForm } from "./CreateDeckForm";
 import { DeckCard } from "./DeckCard";
@@ -11,7 +11,11 @@ interface DecksCatalogProps {
   decks: Deck[];
   loading: boolean;
   onOpenDeck: (deckId: string) => void;
-  onCreateDeck: (name: string, description: string) => Promise<void>;
+  onCreateDeck: (
+    name: string,
+    description: string,
+    studyDirection: StudyDirection
+  ) => Promise<void>;
   onEditDeck: (deck: Deck) => void;
   onDeleteDeck: (deck: Deck) => void;
   onStartStudy: (deckId: string, mode: "due" | "practice") => void;
@@ -50,8 +54,8 @@ export function DecksCatalog({
 
       {showCreateDeck && (
         <CreateDeckForm
-          onCreate={async (name, desc) => {
-            await onCreateDeck(name, desc);
+          onCreate={async (name, desc, studyDirection) => {
+            await onCreateDeck(name, desc, studyDirection);
             setShowCreateDeck(false);
           }}
           onCancel={() => setShowCreateDeck(false)}

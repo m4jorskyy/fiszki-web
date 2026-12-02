@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Deck, StudyStatsOverview } from "@/types";
+import type { Deck, StudyDirection, StudyStatsOverview } from "@/types";
 import {
   createDeck as createDeckApi,
   deleteDeck as deleteDeckApi,
@@ -54,18 +54,35 @@ export function useWorkspace() {
     setDecks((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
   }, []);
 
-  const createDeck = useCallback(async (name: string, description: string) => {
-    const created = await createDeckApi(name.trim(), description.trim());
-    setDecks((prev) => [created, ...prev]);
-    return created;
-  }, []);
+  const createDeck = useCallback(
+    async (
+      name: string,
+      description: string,
+      studyDirection: StudyDirection = "front_to_back"
+    ) => {
+      const created = await createDeckApi(
+        name.trim(),
+        description.trim(),
+        studyDirection
+      );
+      setDecks((prev) => [created, ...prev]);
+      return created;
+    },
+    []
+  );
 
   const updateDeck = useCallback(
-    async (deckId: string, name: string, description: string) => {
+    async (
+      deckId: string,
+      name: string,
+      description: string,
+      studyDirection?: StudyDirection
+    ) => {
       const updated = await updateDeckApi(
         deckId,
         name.trim(),
-        description.trim()
+        description.trim(),
+        studyDirection
       );
       setDecks((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
       return updated;

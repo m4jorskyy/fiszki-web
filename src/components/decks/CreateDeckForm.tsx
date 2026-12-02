@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
+import type { StudyDirection } from "@/types";
 import { usePreferences } from "@/context/PreferencesContext";
 
 interface CreateDeckFormProps {
-  onCreate: (name: string, description: string) => Promise<void>;
+  onCreate: (
+    name: string,
+    description: string,
+    studyDirection: StudyDirection
+  ) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -12,6 +17,8 @@ export function CreateDeckForm({ onCreate, onCancel }: CreateDeckFormProps) {
   const { t } = usePreferences();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [studyDirection, setStudyDirection] =
+    useState<StudyDirection>("front_to_back");
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -19,9 +26,10 @@ export function CreateDeckForm({ onCreate, onCancel }: CreateDeckFormProps) {
     if (!name.trim() || submitting) return;
     setSubmitting(true);
     try {
-      await onCreate(name, description);
+      await onCreate(name, description, studyDirection);
       setName("");
       setDescription("");
+      setStudyDirection("front_to_back");
     } finally {
       setSubmitting(false);
     }
@@ -62,6 +70,24 @@ export function CreateDeckForm({ onCreate, onCancel }: CreateDeckFormProps) {
             className="w-full min-h-[42px] px-3 py-1.5 rounded border border-[var(--border-paper)] bg-[var(--bg-elevated)] text-sm"
           />
         </div>
+      </div>
+      <div>
+        <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+          {t.decks.studyDirectionLabel}
+        </label>
+        <select
+          value={studyDirection}
+          onChange={(e) => setStudyDirection(e.target.value as StudyDirection)}
+          className="w-full sm:w-auto min-w-[240px] min-h-[42px] px-3 py-1.5 rounded border border-[var(--border-paper)] bg-[var(--bg-elevated)] text-sm"
+        >
+          <option value="front_to_back">
+            {t.decks.directions.front_to_back}
+          </option>
+          <option value="back_to_front">
+            {t.decks.directions.back_to_front}
+          </option>
+          <option value="mixed">{t.decks.directions.mixed}</option>
+        </select>
       </div>
       <div className="flex justify-end gap-2">
         <button
